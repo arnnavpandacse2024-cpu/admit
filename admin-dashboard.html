@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - NIST</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .dashboard-container { max-width: 80rem; width: 100%; margin: 2rem auto; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .action-btn { padding: 0.5rem; border-radius: 0.5rem; cursor: pointer; border: none; display: inline-flex; align-items: center; }
+        .btn-approve { background: rgba(74, 222, 128, 0.1); color: #4ade80; }
+        .btn-reject { background: rgba(244, 63, 94, 0.1); color: #f43f5e; }
+        .status-badge { padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: bold; }
+        .status-pending { background: rgba(234, 179, 8, 0.1); color: #eab308; }
+        .status-approved { background: rgba(34, 197, 94, 0.1); color: #22c55e; }
+        .status-rejected { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="app-container" style="justify-content: flex-start;">
+        <div class="dashboard-container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <div>
+                    <h1 style="text-align: left; margin: 0;"><span class="gradient-text">Admin Dashboard</span></h1>
+                    <p style="text-align: left; margin: 0;">NIST Examination Management</p>
+                </div>
+                <button onclick="logout()" class="btn-primary btn-danger">
+                    <i data-lucide="log-out" style="width: 18px;"></i> Logout
+                </button>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('applications')">Applications</button>
+                <button class="tab-btn" onclick="switchTab('setup')">Exam Setup</button>
+                <button class="tab-btn" onclick="switchTab('controls')">Booking Control</button>
+            </div>
+
+            <div id="applications" class="tab-content active glass-card max-w-7xl">
+                <h2>Student Applications</h2>
+                <div style="overflow-x: auto;">
+                    <table id="appsTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Roll No</th>
+                                <th>Reg No</th>
+                                <th>Mobile</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appsList">
+                            <!-- Dynamic -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="setup" class="tab-content glass-card max-w-7xl">
+                <h2>Exam Setup</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+                    <input type="text" id="univName" class="input-field" placeholder="University Name" value="NIST UNIVERSITY">
+                    <input type="text" id="semester" class="input-field" placeholder="Semester (e.g. 6th)">
+                    <input type="text" id="program" class="input-field" placeholder="Program (e.g. B.Tech)">
+                    <input type="text" id="centre" class="input-field" placeholder="Examination Centre">
+                    <input type="text" id="reportingTime" class="input-field" placeholder="Reporting Time">
+                </div>
+                <h3>Exam Schedule</h3>
+                <table id="examTable">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Code</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="examRows">
+                        <!-- Dynamic -->
+                    </tbody>
+                </table>
+                <button onclick="addExamRow()" class="btn-primary" style="background: rgba(99, 102, 241, 0.1); color: var(--primary); margin-top: 1rem;">
+                    <i data-lucide="plus" style="width: 16px;"></i> Add Row
+                </button>
+                <button onclick="saveSetup()" class="btn-primary" style="width: 100%; margin-top: 2rem;">Save All Details</button>
+            </div>
+
+            <div id="controls" class="tab-content glass-card max-w-7xl" style="text-align: center;">
+                <h2>Booking Control</h2>
+                <div id="statusIndicator" style="margin: 2rem auto; padding: 2rem; border-radius: 1rem; max-width: 20rem;">
+                    <i data-lucide="power" style="width: 48px; height: 48px; margin-bottom: 1rem;"></i>
+                    <h3 id="bookingStatusText">Checking...</h3>
+                </div>
+                <button id="toggleBtn" onclick="toggleBooking()" class="btn-primary" style="padding: 1rem 3rem; font-size: 1.25rem;">Toggle Status</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        if(!localStorage.getItem('adminToken')) window.location.href = 'admin-login.html';
+
+        function logout() {
+            localStorage.removeItem('adminToken');
+            window.location.href = 'admin-login.html';
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Applications logic
+        async function fetchApps() {
+            const res = await fetch('/api/admin/applications');
+            const apps = await res.json();
+            const list = document.getElementById('appsList');
+            list.innerHTML = apps.map(app => `
+                <tr>
+                    <td>${app.name}</td>
+                    <td>${app.rollNo}</td>
+                    <td>${app.regNo}</td>
+                    <td>${app.mobileNo}</td>
+                    <td><span class="status-badge status-${app.status.toLowerCase()}">${app.status}</span></td>
+                    <td>
+                        ${app.status === 'Pending' ? `
+                            <button onclick="setStatus('${app._id}', 'Approved')" class="action-btn btn-approve"><i data-lucide="check" style="width: 18px;"></i></button>
+                            <button onclick="setStatus('${app._id}', 'Rejected')" class="action-btn btn-reject"><i data-lucide="x" style="width: 18px;"></i></button>
+                        ` : ''}
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        async function setStatus(id, status) {
+            await fetch('/api/admin/application-status', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, status })
+            });
+            fetchApps();
+        }
+
+        // Setup logic
+        let exams = [];
+        async function fetchSetup() {
+            const res = await fetch('/api/admin/exam-setup');
+            const data = await res.json();
+            if(data.universityName) {
+                document.getElementById('univName').value = data.universityName;
+                document.getElementById('semester').value = data.semester || '';
+                document.getElementById('program').value = data.program || '';
+                document.getElementById('centre').value = data.centre || '';
+                document.getElementById('reportingTime').value = data.reportingTime || '';
+                exams = data.exams || [];
+                renderExams();
+            }
+        }
+
+        function renderExams() {
+            const tbody = document.getElementById('examRows');
+            tbody.innerHTML = exams.map((ex, idx) => `
+                <tr>
+                    <td><input type="text" class="input-field" value="${ex.subjectName}" onchange="updateEx(${idx}, 'subjectName', this.value)"></td>
+                    <td><input type="text" class="input-field" value="${ex.subjectCode}" onchange="updateEx(${idx}, 'subjectCode', this.value)"></td>
+                    <td><input type="text" class="input-field" value="${ex.examDate}" onchange="updateEx(${idx}, 'examDate', this.value)"></td>
+                    <td><input type="text" class="input-field" value="${ex.examTime}" onchange="updateEx(${idx}, 'examTime', this.value)"></td>
+                    <td><button onclick="removeEx(${idx})" class="action-btn btn-reject"><i data-lucide="trash-2" style="width: 18px;"></i></button></td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function addExamRow() {
+            exams.push({ subjectName: '', subjectCode: '', examDate: '', examTime: '' });
+            renderExams();
+        }
+        function updateEx(idx, field, val) { exams[idx][field] = val; }
+        function removeEx(idx) { exams.splice(idx, 1); renderExams(); }
+
+        async function saveSetup() {
+            const data = {
+                universityName: document.getElementById('univName').value,
+                semester: document.getElementById('semester').value,
+                program: document.getElementById('program').value,
+                centre: document.getElementById('centre').value,
+                reportingTime: document.getElementById('reportingTime').value,
+                exams
+            };
+            await fetch('/api/admin/exam-setup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            alert('Settings Saved Successfully!');
+        }
+
+        // Controls logic
+        async function fetchSettings() {
+            const res = await fetch('/api/admin/settings');
+            const data = await res.json();
+            updateBookingUI(data.bookingEnabled);
+        }
+
+        function updateBookingUI(enabled) {
+            const indicator = document.getElementById('statusIndicator');
+            const text = document.getElementById('bookingStatusText');
+            const btn = document.getElementById('toggleBtn');
+            indicator.style.background = enabled ? 'rgba(74, 222, 128, 0.1)' : 'rgba(244, 63, 94, 0.1)';
+            indicator.style.color = enabled ? '#4ade80' : '#f43f5e';
+            text.textContent = enabled ? 'Booking is OPEN' : 'Booking is CLOSED';
+            btn.textContent = enabled ? 'Close Booking' : 'Open Booking';
+            btn.className = enabled ? 'btn-primary btn-danger' : 'btn-primary';
+        }
+
+        async function toggleBooking() {
+            const res = await fetch('/api/admin/settings/toggle', { method: 'POST' });
+            const data = await res.json();
+            updateBookingUI(data.bookingEnabled);
+        }
+
+        fetchApps();
+        fetchSetup();
+        fetchSettings();
+    </script>
+</body>
+</html>

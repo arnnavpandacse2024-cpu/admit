@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Your Admit Card - NIST</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <div class="glass-card">
+            <a href="index.html" style="color: #94a3b8; display: flex; align-items: center; gap: 0.5rem; text-decoration: none; margin-bottom: 2rem;">
+                <i data-lucide="arrow-left" style="width: 18px;"></i> Back to Home
+            </a>
+            <h1><span class="gradient-text">Student Booking</span></h1>
+            <div id="message" style="padding: 1rem; border-radius: 0.5rem; text-align: center; margin-bottom: 1.5rem; display: none;"></div>
+            
+            <form id="bookingForm">
+                <label style="display: block; font-size: 0.875rem; color: #94a3b8; margin-bottom: 0.5rem;">Student Name</label>
+                <input type="text" id="name" class="input-field" placeholder="John Doe" required>
+                
+                <label style="display: block; font-size: 0.875rem; color: #94a3b8; margin-bottom: 0.5rem;">Roll Number</label>
+                <input type="text" id="rollNo" class="input-field" placeholder="210120..." required>
+                
+                <label style="display: block; font-size: 0.875rem; color: #94a3b8; margin-bottom: 0.5rem;">Registration Number</label>
+                <input type="text" id="regNo" class="input-field" placeholder="21022..." required>
+                
+                <label style="display: block; font-size: 0.875rem; color: #94a3b8; margin-bottom: 0.5rem;">Mobile Number</label>
+                <input type="tel" id="mobileNo" class="input-field" placeholder="9876543210" required>
+                
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1.5rem;">
+                    <i data-lucide="send" style="width: 18px;"></i> Submit Application
+                </button>
+            </form>
+        </div>
+    </div>
+    <script>
+        lucide.createIcons();
+        const form = document.getElementById('bookingForm');
+        const msgDiv = document.getElementById('message');
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById('name').value,
+                rollNo: document.getElementById('rollNo').value,
+                regNo: document.getElementById('regNo').value,
+                mobileNo: document.getElementById('mobileNo').value
+            };
+
+            try {
+                const res = await fetch('/api/students/book', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                msgDiv.textContent = result.message;
+                msgDiv.style.display = 'block';
+                msgDiv.style.backgroundColor = res.ok ? 'rgba(74, 222, 128, 0.1)' : 'rgba(244, 63, 94, 0.1)';
+                msgDiv.style.color = res.ok ? '#4ade80' : '#f43f5e';
+                if(res.ok) form.reset();
+            } catch (err) {
+                msgDiv.textContent = 'Server error. Please try again later.';
+                msgDiv.style.display = 'block';
+                msgDiv.style.backgroundColor = 'rgba(244, 63, 94, 0.1)';
+                msgDiv.style.color = '#f43f5e';
+            }
+        };
+    </script>
+</body>
+</html>

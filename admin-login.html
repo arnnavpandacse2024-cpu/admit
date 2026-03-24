@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - NIST</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <div class="glass-card">
+            <a href="index.html" style="color: #94a3b8; display: flex; align-items: center; gap: 0.5rem; text-decoration: none; margin-bottom: 2rem;">
+                <i data-lucide="arrow-left" style="width: 18px;"></i> Home
+            </a>
+            <h1><span class="gradient-text">Admin Login</span></h1>
+            <div id="error" style="padding: 1rem; border-radius: 0.5rem; text-align: center; margin-bottom: 1.5rem; display: none; background: rgba(244, 63, 94, 0.1); color: #f43f5e;"></div>
+            
+            <form id="loginForm">
+                <label style="display: block; font-size: 0.875rem; color: #94a3b8; margin-bottom: 0.5rem;">Username</label>
+                <div style="position: relative;">
+                    <i data-lucide="user" style="position: absolute; left: 1rem; top: 0.8rem; width: 18px; color: #64748b;"></i>
+                    <input type="text" id="username" class="input-field" style="padding-left: 3rem;" placeholder="Admin ID" required>
+                </div>
+                
+                <label style="display: block; font-size: 0.875rem; color: #94a3b8; margin-top: 1.5rem; margin-bottom: 0.5rem;">Password</label>
+                <div style="position: relative;">
+                    <i data-lucide="lock" style="position: absolute; left: 1rem; top: 0.8rem; width: 18px; color: #64748b;"></i>
+                    <input type="password" id="password" class="input-field" style="padding-left: 3rem;" placeholder="••••••••" required>
+                </div>
+                
+                <button type="submit" class="btn-primary" style="width: 100%; margin-top: 2rem;">
+                    Login to Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+    <script>
+        lucide.createIcons();
+        const form = document.getElementById('loginForm');
+        const errDiv = document.getElementById('error');
+
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const credentials = {
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value
+            };
+
+            try {
+                const res = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(credentials)
+                });
+                const result = await res.json();
+                if(res.ok) {
+                    localStorage.setItem('adminToken', result.token);
+                    window.location.href = 'admin-dashboard.html';
+                } else {
+                    errDiv.textContent = result.message;
+                    errDiv.style.display = 'block';
+                }
+            } catch (err) {
+                errDiv.textContent = 'Server error';
+                errDiv.style.display = 'block';
+            }
+        };
+    </script>
+</body>
+</html>

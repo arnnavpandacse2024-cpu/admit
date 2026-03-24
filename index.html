@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Admit Card Generator System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1><span class="gradient-text">Exam Admit Card</span> Generator System</h1>
+            <p>Official Portal for NIST University Examinations</p>
+        </header>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; width: 100%; max-width: 72rem;">
+            <div class="glass-card" style="text-align: center;">
+                <i data-lucide="book-open" style="width: 48px; height: 48px; color: var(--primary); margin: 0 auto 1.5rem;"></i>
+                <h2>Book Your Admit Card</h2>
+                <p>Apply for your semester examination permit</p>
+                <a href="book.html" class="btn-primary">Apply Now</a>
+            </div>
+
+            <div class="glass-card" style="text-align: center;">
+                <i data-lucide="shield-check" style="width: 48px; height: 48px; color: var(--secondary); margin: 0 auto 1.5rem;"></i>
+                <h2>Academic Authority Login</h2>
+                <p>Administrative access for approval & control</p>
+                <a href="admin-login.html" class="btn-primary">Admin Access</a>
+            </div>
+
+            <div class="glass-card" style="text-align: center;">
+                <i data-lucide="download" style="width: 48px; height: 48px; color: var(--accent); margin: 0 auto 1.5rem;"></i>
+                <h2>Download Admit Card</h2>
+                <p>Access your approved admit card PDF</p>
+                <a href="download.html" class="btn-primary">Download</a>
+            </div>
+        </div>
+
+        <footer style="margin-top: 4rem; color: #64748b; font-size: 0.875rem;">
+            NIST UNIVERSITY, Institute Park, Berhampur - 761008
+        </footer>
+    </div>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
